@@ -246,9 +246,14 @@ class _HistoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    // A soft lilac tint of the primary colour, like the classic tester rows.
+    final tint = theme.brightness == Brightness.light ? 0.4 : 0.3;
+    final background = Color.alphaBlend(scheme.primary.withOpacity(tint), scheme.surface);
+    final foreground = scheme.onSurface;
     return Material(
-      color: scheme.primaryContainer,
+      color: background,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -264,31 +269,31 @@ class _HistoryRow extends StatelessWidget {
                     entry.link,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: scheme.onPrimaryContainer),
+                    style: TextStyle(color: foreground),
                   ),
                 ),
               ),
               IconButton(
                 tooltip: 'Copy',
-                color: scheme.onPrimaryContainer,
+                color: foreground,
                 icon: const Icon(Icons.copy),
                 onPressed: onCopy,
               ),
               IconButton(
                 tooltip: bookmarked ? 'Save to bookmarks again' : 'Save to bookmarks',
-                color: scheme.onPrimaryContainer,
+                color: foreground,
                 icon: Icon(bookmarked ? Icons.bookmark : Icons.bookmark_add_outlined),
                 onPressed: onSave,
               ),
               IconButton(
                 tooltip: 'Delete from history',
-                color: scheme.onPrimaryContainer,
+                color: foreground,
                 icon: const Icon(Icons.delete_outline),
                 onPressed: onDelete,
               ),
               IconButton(
                 tooltip: 'Open',
-                color: scheme.onPrimaryContainer,
+                color: foreground,
                 icon: const Icon(Icons.play_arrow),
                 onPressed: onOpen,
               ),

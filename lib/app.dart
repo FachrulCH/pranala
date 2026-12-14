@@ -25,7 +25,12 @@ class AppServices {
 const pranalaSeed = Color(0xFF6200EA);
 
 ThemeData buildTheme(Brightness brightness) {
-  final scheme = ColorScheme.fromSeed(seedColor: pranalaSeed, brightness: brightness);
+  // Fidelity keeps the primary colour close to the vivid seed.
+  final scheme = ColorScheme.fromSeed(
+    seedColor: pranalaSeed,
+    brightness: brightness,
+    dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+  );
   final light = brightness == Brightness.light;
   return ThemeData(
     useMaterial3: true,
