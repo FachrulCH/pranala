@@ -248,9 +248,9 @@ class _HistoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    // A soft lilac tint of the primary colour, like the classic tester rows.
-    final tint = theme.brightness == Brightness.light ? 0.4 : 0.3;
-    final background = Color.alphaBlend(scheme.primary.withOpacity(tint), scheme.surface);
+    // A soft lime tint, like the tinted rows of the classic tester.
+    final tint = theme.brightness == Brightness.light ? 0.45 : 0.25;
+    final background = Color.alphaBlend(pranalaSeed.withOpacity(tint), scheme.surface);
     final foreground = scheme.onSurface;
     return Material(
       color: background,

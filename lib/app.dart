@@ -21,8 +21,11 @@ class AppServices {
   final BackupTransfer backup;
 }
 
-/// Purple seed that echoes the classic deeplink tester look.
-const pranalaSeed = Color(0xFF6200EA);
+/// Lime green seed, matching the launcher icon background.
+const pranalaSeed = Color(0xFFA3E433);
+
+/// Dark green used for text and icons drawn on lime.
+const pranalaOnLime = Color(0xFF1A2E05);
 
 ThemeData buildTheme(Brightness brightness) {
   // Fidelity keeps the primary colour close to the vivid seed.
@@ -35,9 +38,17 @@ ThemeData buildTheme(Brightness brightness) {
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
+    // The scheme's primary is a darker green for readable text and borders;
+    // the bright lime itself goes on the app bar and the main button.
     appBarTheme: AppBarTheme(
-      backgroundColor: light ? scheme.primary : scheme.surfaceContainer,
-      foregroundColor: light ? scheme.onPrimary : scheme.onSurface,
+      backgroundColor: light ? pranalaSeed : scheme.surfaceContainer,
+      foregroundColor: light ? pranalaOnLime : scheme.onSurface,
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: pranalaSeed,
+        foregroundColor: pranalaOnLime,
+      ),
     ),
     inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
