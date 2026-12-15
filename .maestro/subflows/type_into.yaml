@@ -1,0 +1,15 @@
+# Replace the text of the field with id ${FIELD} by ${TEXT}, and check it.
+# The emulator keyboard sometimes drops a character when typing fast, so the
+# typing is checked and retried.
+appId: id.fachrul.pranala
+---
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          id: ${FIELD}
+      - eraseText: 80
+      - inputText: ${TEXT}
+      - assertVisible:
+          id: ${FIELD}
+          text: ${TEXT}

@@ -1,0 +1,17 @@
+# Start the app with empty storage, so every flow is independent of the others.
+appId: id.fachrul.pranala
+---
+- launchApp:
+    clearState: true
+# A busy emulator can show Android's own "isn't responding" dialog over the
+# app. It is not Pranala's; let the system carry on.
+- runFlow:
+    when:
+      visible: ".*isn't responding"
+    commands:
+      - tapOn: Wait
+# A debug build can take a while to draw its first frame right after install.
+- extendedWaitUntil:
+    visible:
+      id: deeplink-input
+    timeout: 60000

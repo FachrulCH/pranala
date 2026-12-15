@@ -1,0 +1,51 @@
+# Save a history link to a new folder made from the bookmark editor.
+appId: id.fachrul.pranala
+name: Save a bookmark from a history row
+tags: [tester, bookmarks, folders]
+---
+- runFlow: subflows/launch_clean.yaml
+- runFlow:
+    file: subflows/open_link.yaml
+    env:
+      LINK: tel:5550001
+- assertVisible:
+    id: history-save
+- tapOn:
+    id: history-save
+    childOf:
+      id: history-row
+      text: tel:5550001
+- assertVisible: Save bookmark
+- assertVisible:
+    id: bookmark-link-input
+    text: tel:5550001
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: bookmark-title-input
+      TEXT: Support line
+# Make a folder without leaving the editor; it becomes the selected folder.
+- tapOn:
+    id: editor-new-folder-button
+- assertVisible: New folder
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: folder-name-input
+      TEXT: Phones
+- tapOn: Create
+- assertVisible:
+    id: bookmark-folder-dropdown
+    text: "Folder\nPhones"
+- tapOn: Save
+- assertVisible: Saved to Phones
+# The row icon now shows the link is bookmarked.
+- assertVisible:
+    id: history-save-again
+- assertNotVisible:
+    id: history-save
+- runFlow: subflows/go_bookmarks.yaml
+- assertVisible: "Phones\n1 bookmark"
+- tapOn: "Phones\n1 bookmark"
+- assertVisible: "Support line\ntel:5550001"
+- takeScreenshot: saved_from_history

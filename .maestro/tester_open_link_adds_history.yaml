@@ -1,0 +1,27 @@
+# Opening a link the device can handle hands it to that app and adds it to history.
+appId: id.fachrul.pranala
+name: Open a deeplink and see it in history
+tags: [tester]
+---
+- runFlow: subflows/launch_clean.yaml
+- assertVisible: Links you open appear here.
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: deeplink-input
+      TEXT: tel:5550001
+- tapOn: OPEN DEEPLINK
+# The Dialer handles tel: links.
+- extendedWaitUntil:
+    notVisible:
+      id: deeplink-input
+    timeout: 10000
+- takeScreenshot: open_link_handler
+- launchApp:
+    stopApp: false
+- assertVisible:
+    id: history-row
+    text: tel:5550001
+- assertNotVisible: Links you open appear here.
+- assertVisible:
+    id: clear-history-button

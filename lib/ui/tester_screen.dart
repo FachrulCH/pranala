@@ -6,6 +6,7 @@ import '../models/models.dart';
 import '../services/link_launcher.dart';
 import 'actions.dart';
 import 'dialogs.dart';
+import 'test_id.dart';
 
 /// Type or paste a deeplink, open it, and reuse links from history.
 class TesterScreen extends StatefulWidget {
@@ -96,33 +97,42 @@ class _TesterScreenState extends State<TesterScreen> {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
                 sliver: SliverList.list(children: [
-                  TextField(
-                    key: const Key('deeplink-input'),
-                    controller: _input,
-                    focusNode: _focus,
-                    keyboardType: TextInputType.url,
-                    textInputAction: TextInputAction.go,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    onSubmitted: (_) => _openInput(),
-                    decoration: InputDecoration(
-                      labelText: 'Deeplink',
-                      hintText: 'myapp://path or https://example.com',
-                      errorText: _error,
-                      suffixIcon: _input.text.isEmpty
-                          ? IconButton(
-                              tooltip: 'Paste',
-                              icon: const Icon(Icons.content_paste),
-                              onPressed: _paste,
-                            )
-                          : IconButton(
-                              tooltip: 'Clear',
-                              icon: const Icon(Icons.cancel),
-                              onPressed: () {
-                                _input.clear();
-                                _focus.requestFocus();
-                              },
-                            ),
+                  TestId(
+                    'deeplink-input',
+                    child: TextField(
+                      key: const Key('deeplink-input'),
+                      controller: _input,
+                      focusNode: _focus,
+                      keyboardType: TextInputType.url,
+                      textInputAction: TextInputAction.go,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      onSubmitted: (_) => _openInput(),
+                      decoration: InputDecoration(
+                        labelText: 'Deeplink',
+                        hintText: 'myapp://path or https://example.com',
+                        errorText: _error,
+                        suffixIcon: _input.text.isEmpty
+                            ? TestId(
+                                'paste-button',
+                                child: IconButton(
+                                  tooltip: 'Paste',
+                                  icon: const Icon(Icons.content_paste),
+                                  onPressed: _paste,
+                                ),
+                              )
+                            : TestId(
+                                'clear-input-button',
+                                child: IconButton(
+                                  tooltip: 'Clear',
+                                  icon: const Icon(Icons.cancel),
+                                  onPressed: () {
+                                    _input.clear();
+                                    _focus.requestFocus();
+                                  },
+                                ),
+                              ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -146,18 +156,21 @@ class _TesterScreenState extends State<TesterScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      IconButton.filledTonal(
-                        key: const Key('save-input-button'),
-                        tooltip: 'Save to bookmarks',
-                        iconSize: 26,
-                        style: IconButton.styleFrom(
-                          minimumSize: const Size(52, 52),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                      TestId(
+                        'save-input-button',
+                        child: IconButton.filledTonal(
+                          key: const Key('save-input-button'),
+                          tooltip: 'Save to bookmarks',
+                          iconSize: 26,
+                          style: IconButton.styleFrom(
+                            minimumSize: const Size(52, 52),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                           ),
+                          onPressed: _saveInput,
+                          icon: const Icon(Icons.bookmark_add_outlined),
                         ),
-                        onPressed: _saveInput,
-                        icon: const Icon(Icons.bookmark_add_outlined),
                       ),
                     ],
                   ),
@@ -172,10 +185,13 @@ class _TesterScreenState extends State<TesterScreen> {
                         ),
                       ),
                       if (entries.isNotEmpty)
-                        IconButton(
-                          tooltip: 'Clear history',
-                          icon: const Icon(Icons.delete_sweep_outlined),
-                          onPressed: _clearHistory,
+                        TestId(
+                          'clear-history-button',
+                          child: IconButton(
+                            tooltip: 'Clear history',
+                            icon: const Icon(Icons.delete_sweep_outlined),
+                            onPressed: _clearHistory,
+                          ),
                         ),
                     ],
                   ),
@@ -252,52 +268,67 @@ class _HistoryRow extends StatelessWidget {
     final tint = theme.brightness == Brightness.light ? 0.45 : 0.25;
     final background = Color.alphaBlend(pranalaSeed.withOpacity(tint), scheme.surface);
     final foreground = scheme.onSurface;
-    return Material(
-      color: background,
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: Tooltip(
-                  message: 'Put in the input field',
-                  child: Text(
-                    entry.link,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: foreground),
+    return TestId(
+      'history-row',
+      child: Material(
+        color: background,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Tooltip(
+                    message: 'Put in the input field',
+                    child: Text(
+                      entry.link,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: foreground),
+                    ),
                   ),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Copy',
-                color: foreground,
-                icon: const Icon(Icons.copy),
-                onPressed: onCopy,
-              ),
-              IconButton(
-                tooltip: bookmarked ? 'Save to bookmarks again' : 'Save to bookmarks',
-                color: foreground,
-                icon: Icon(bookmarked ? Icons.bookmark : Icons.bookmark_add_outlined),
-                onPressed: onSave,
-              ),
-              IconButton(
-                tooltip: 'Delete from history',
-                color: foreground,
-                icon: const Icon(Icons.delete_outline),
-                onPressed: onDelete,
-              ),
-              IconButton(
-                tooltip: 'Open',
-                color: foreground,
-                icon: const Icon(Icons.play_arrow),
-                onPressed: onOpen,
-              ),
-            ],
+                TestId(
+                  'history-copy',
+                  child: IconButton(
+                    tooltip: 'Copy',
+                    color: foreground,
+                    icon: const Icon(Icons.copy),
+                    onPressed: onCopy,
+                  ),
+                ),
+                TestId(
+                  bookmarked ? 'history-save-again' : 'history-save',
+                  child: IconButton(
+                    tooltip: bookmarked ? 'Save to bookmarks again' : 'Save to bookmarks',
+                    color: foreground,
+                    icon: Icon(bookmarked ? Icons.bookmark : Icons.bookmark_add_outlined),
+                    onPressed: onSave,
+                  ),
+                ),
+                TestId(
+                  'history-delete',
+                  child: IconButton(
+                    tooltip: 'Delete from history',
+                    color: foreground,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: onDelete,
+                  ),
+                ),
+                TestId(
+                  'history-open',
+                  child: IconButton(
+                    tooltip: 'Open',
+                    color: foreground,
+                    icon: const Icon(Icons.play_arrow),
+                    onPressed: onOpen,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

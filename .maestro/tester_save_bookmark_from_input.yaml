@@ -1,0 +1,34 @@
+# Save the link in the Tester input as a bookmark, without opening it.
+appId: id.fachrul.pranala
+name: Save a bookmark from the Tester input
+tags: [tester, bookmarks]
+---
+- runFlow: subflows/launch_clean.yaml
+# An empty input cannot be saved.
+- tapOn:
+    id: save-input-button
+- assertVisible: Enter a deeplink
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: deeplink-input
+      TEXT: myapp://orders/42
+- tapOn:
+    id: save-input-button
+- assertVisible: Save bookmark
+- assertVisible:
+    id: bookmark-link-input
+    text: myapp://orders/42
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: bookmark-title-input
+      TEXT: Order 42
+- tapOn: Save
+- assertVisible: Saved to Unsorted
+# Saving does not open the link, so history stays empty.
+- assertVisible: Links you open appear here.
+- runFlow: subflows/go_bookmarks.yaml
+- tapOn: "Unsorted\n1 bookmark"
+- assertVisible: "Order 42\nmyapp://orders/42"
+- takeScreenshot: saved_from_input

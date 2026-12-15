@@ -1,0 +1,35 @@
+# Links that cannot be opened show a message and stay out of history.
+appId: id.fachrul.pranala
+name: Invalid and unhandled links show an error
+tags: [tester]
+---
+- runFlow: subflows/launch_clean.yaml
+# Empty input.
+- tapOn: OPEN DEEPLINK
+- assertVisible: Enter a deeplink
+# No scheme.
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: deeplink-input
+      TEXT: example.com/path
+- tapOn: OPEN DEEPLINK
+- assertVisible: Add a scheme, for example https:// or myapp://
+# The clear button empties the field and brings back the paste button.
+- tapOn:
+    id: clear-input-button
+- assertVisible:
+    id: paste-button
+- assertNotVisible: example.com/path
+# A custom scheme no installed app handles.
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: deeplink-input
+      TEXT: pranala-missing://nothing/here
+- tapOn: OPEN DEEPLINK
+- assertVisible: No app can open this link
+- takeScreenshot: unhandled_scheme_snackbar
+- assertVisible: Links you open appear here.
+- assertNotVisible:
+    id: history-row

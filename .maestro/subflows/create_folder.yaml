@@ -1,0 +1,13 @@
+# Create the folder ${NAME} from the Bookmarks tab.
+appId: id.fachrul.pranala
+---
+- tapOn:
+    id: bookmarks-menu
+- tapOn: New folder
+- runFlow:
+    file: type_into.yaml
+    env:
+      FIELD: folder-name-input
+      TEXT: ${NAME}
+- tapOn: Create
+- assertVisible: "${NAME}\n0 bookmarks"

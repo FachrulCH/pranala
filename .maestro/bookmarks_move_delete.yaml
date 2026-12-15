@@ -1,0 +1,44 @@
+# Move a bookmark to another folder, then delete it there.
+appId: id.fachrul.pranala
+name: Move and delete a bookmark
+tags: [bookmarks]
+---
+- runFlow: subflows/launch_clean.yaml
+- runFlow: subflows/go_bookmarks.yaml
+- runFlow:
+    file: subflows/create_folder.yaml
+    env:
+      NAME: Archive
+- tapOn: "Unsorted\n0 bookmarks"
+- runFlow:
+    file: subflows/add_bookmark.yaml
+    env:
+      TITLE: Promo page
+      LINK: myapp://promo
+- tapOn:
+    id: bookmark-menu
+- tapOn: Move to folder
+- assertVisible: "Unsorted\ncurrent"
+- tapOn: Archive
+# The bookmark leaves this folder. (No "Moved to" snackbar here: the tile that
+# would show it is gone by then.)
+- assertVisible: No bookmarks yet. Add one here, or save a link from the Tester.
+- back
+- assertVisible: "Archive\n1 bookmark"
+- assertVisible: "Unsorted\n0 bookmarks"
+- tapOn: "Archive\n1 bookmark"
+- assertVisible: "Promo page\nmyapp://promo"
+- tapOn:
+    id: bookmark-menu
+- tapOn: Delete
+- assertVisible: Delete bookmark?
+# Cancel keeps it.
+- tapOn: Cancel
+- assertVisible: "Promo page\nmyapp://promo"
+- tapOn:
+    id: bookmark-menu
+- tapOn: Delete
+- tapOn: Delete
+- assertVisible: No bookmarks yet. Add one here, or save a link from the Tester.
+- back
+- assertVisible: "Archive\n0 bookmarks"

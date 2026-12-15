@@ -1,0 +1,19 @@
+# Add a bookmark (${TITLE}, ${LINK}) with the Bookmark button on the current
+# screen, keeping the folder the editor suggests.
+appId: id.fachrul.pranala
+---
+- tapOn:
+    id: add-bookmark-button
+- assertVisible: Save bookmark
+- runFlow:
+    file: type_into.yaml
+    env:
+      FIELD: bookmark-title-input
+      TEXT: ${TITLE}
+- runFlow:
+    file: type_into.yaml
+    env:
+      FIELD: bookmark-link-input
+      TEXT: ${LINK}
+- tapOn: Save
+- assertVisible: Saved to .*
