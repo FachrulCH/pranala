@@ -1,0 +1,52 @@
+# Create a folder, rename it from the list, then rename it again from inside.
+appId: id.fachrul.pranala
+name: Create and rename a folder
+tags: [bookmarks, folders]
+---
+- runFlow: subflows/launch_clean.yaml
+- runFlow: subflows/go_bookmarks.yaml
+- runFlow:
+    file: subflows/create_folder.yaml
+    env:
+      NAME: Work
+# Unsorted is built in and has no folder menu.
+- assertVisible: "Unsorted\n0 bookmarks"
+- tapOn:
+    id: folder-menu
+- tapOn: Rename
+- assertVisible: Rename folder
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: folder-name-input
+      TEXT: Projects
+- tapOn: Rename
+- assertVisible: "Projects\n0 bookmarks"
+- assertNotVisible: "Work\n0 bookmarks"
+# A second folder with the same name is refused.
+- tapOn:
+    id: bookmarks-menu
+- tapOn: New folder
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: folder-name-input
+      TEXT: projects
+- tapOn: Create
+- assertVisible: A folder named "projects" already exists
+- takeScreenshot: duplicate_folder_name
+- tapOn: Cancel
+# Rename from the folder screen.
+- tapOn: "Projects\n0 bookmarks"
+- tapOn:
+    id: folder-menu
+- tapOn: Rename
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: folder-name-input
+      TEXT: Clients
+- tapOn: Rename
+- assertVisible: Clients
+- back
+- assertVisible: "Clients\n0 bookmarks"

@@ -1,0 +1,10 @@
+# Start the app with empty storage, so every flow is independent of the others.
+appId: id.fachrul.pranala
+---
+- launchApp:
+    clearState: true
+# A debug build can take a while to draw its first frame right after install.
+- extendedWaitUntil:
+    visible:
+      id: deeplink-input
+    timeout: 60000

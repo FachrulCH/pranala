@@ -1,0 +1,65 @@
+# Search matches titles, links and folder names across folders.
+appId: id.fachrul.pranala
+name: Search bookmarks
+tags: [bookmarks, search]
+---
+- runFlow: subflows/launch_clean.yaml
+- runFlow: subflows/go_bookmarks.yaml
+- runFlow:
+    file: subflows/create_folder.yaml
+    env:
+      NAME: Shop
+- tapOn: "Shop\n0 bookmarks"
+- runFlow:
+    file: subflows/add_bookmark.yaml
+    env:
+      TITLE: Cart
+      LINK: shop://cart
+- back
+- tapOn: "Unsorted\n0 bookmarks"
+- runFlow:
+    file: subflows/add_bookmark.yaml
+    env:
+      TITLE: Profile
+      LINK: myapp://profile
+- back
+- tapOn:
+    id: search-button
+# By title.
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: search-input
+      TEXT: cart
+- assertVisible: "Cart\nshop://cart\nin Shop"
+- assertNotVisible: "Profile\n.*"
+# By link.
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: search-input
+      TEXT: myapp
+- assertVisible: "Profile\nmyapp://profile\nin Unsorted"
+- assertNotVisible: "Cart\n.*"
+# By folder name.
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: search-input
+      TEXT: shop
+- assertVisible: "Cart\nshop://cart\nin Shop"
+- takeScreenshot: search_results
+# No match.
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: search-input
+      TEXT: nothing-like-this
+- assertVisible: No bookmarks match your search.
+# Closing search shows the folders again.
+- tapOn:
+    id: search-button
+- assertNotVisible:
+    id: search-input
+- assertVisible: "Shop\n1 bookmark"
+- assertVisible: "Unsorted\n1 bookmark"

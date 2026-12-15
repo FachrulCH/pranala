@@ -1,0 +1,32 @@
+# A fresh install shows the empty states.
+appId: id.fachrul.pranala
+name: Empty states on a fresh start
+tags: [tester, bookmarks]
+---
+- runFlow: subflows/launch_clean.yaml
+- assertVisible: Links you open appear here.
+- assertVisible:
+    id: paste-button
+- assertNotVisible:
+    id: clear-history-button
+- assertNotVisible:
+    id: history-row
+- takeScreenshot: empty_tester
+- runFlow: subflows/go_bookmarks.yaml
+- assertVisible: "Unsorted\n0 bookmarks"
+- assertNotVisible:
+    id: folder-menu
+- takeScreenshot: empty_bookmarks
+- tapOn: "Unsorted\n0 bookmarks"
+- assertVisible: No bookmarks yet. Add one here, or save a link from the Tester.
+- assertNotVisible:
+    id: folder-menu
+- back
+- tapOn:
+    id: search-button
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: search-input
+      TEXT: anything
+- assertVisible: No bookmarks match your search.

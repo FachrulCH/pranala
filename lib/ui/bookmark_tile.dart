@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../models/models.dart';
 import 'actions.dart';
+import 'test_id.dart';
 
 enum _BookmarkAction { copy, edit, move, delete }
 
@@ -34,40 +35,46 @@ class BookmarkTile extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
-            tooltip: 'Open',
-            icon: const Icon(Icons.play_arrow),
-            onPressed: () => openLink(context, services, bookmark.link),
+          TestId(
+            'bookmark-open',
+            child: IconButton(
+              tooltip: 'Open',
+              icon: const Icon(Icons.play_arrow),
+              onPressed: () => openLink(context, services, bookmark.link),
+            ),
           ),
-          PopupMenuButton<_BookmarkAction>(
-            tooltip: 'More actions',
-            onSelected: (action) => switch (action) {
-              _BookmarkAction.copy => copyLink(context, bookmark.link),
-              _BookmarkAction.edit => editBookmark(context, services, bookmark),
-              _BookmarkAction.move => moveBookmark(context, services, bookmark),
-              _BookmarkAction.delete => deleteBookmark(context, services, bookmark),
-            },
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: _BookmarkAction.copy,
-                child: ListTile(leading: Icon(Icons.copy), title: Text('Copy link')),
-              ),
-              PopupMenuItem(
-                value: _BookmarkAction.edit,
-                child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Edit')),
-              ),
-              PopupMenuItem(
-                value: _BookmarkAction.move,
-                child: ListTile(
-                  leading: Icon(Icons.drive_file_move_outline),
-                  title: Text('Move to folder'),
+          TestId(
+            'bookmark-menu',
+            child: PopupMenuButton<_BookmarkAction>(
+              tooltip: 'More actions',
+              onSelected: (action) => switch (action) {
+                _BookmarkAction.copy => copyLink(context, bookmark.link),
+                _BookmarkAction.edit => editBookmark(context, services, bookmark),
+                _BookmarkAction.move => moveBookmark(context, services, bookmark),
+                _BookmarkAction.delete => deleteBookmark(context, services, bookmark),
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: _BookmarkAction.copy,
+                  child: ListTile(leading: Icon(Icons.copy), title: Text('Copy link')),
                 ),
-              ),
-              PopupMenuItem(
-                value: _BookmarkAction.delete,
-                child: ListTile(leading: Icon(Icons.delete_outline), title: Text('Delete')),
-              ),
-            ],
+                PopupMenuItem(
+                  value: _BookmarkAction.edit,
+                  child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Edit')),
+                ),
+                PopupMenuItem(
+                  value: _BookmarkAction.move,
+                  child: ListTile(
+                    leading: Icon(Icons.drive_file_move_outline),
+                    title: Text('Move to folder'),
+                  ),
+                ),
+                PopupMenuItem(
+                  value: _BookmarkAction.delete,
+                  child: ListTile(leading: Icon(Icons.delete_outline), title: Text('Delete')),
+                ),
+              ],
+            ),
           ),
         ],
       ),

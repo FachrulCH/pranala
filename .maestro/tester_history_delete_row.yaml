@@ -1,0 +1,34 @@
+# Delete one history row; the other rows stay.
+appId: id.fachrul.pranala
+name: Delete a single history row
+tags: [tester, history]
+---
+- runFlow: subflows/launch_clean.yaml
+- runFlow:
+    file: subflows/open_link.yaml
+    env:
+      LINK: tel:5550001
+- runFlow:
+    file: subflows/open_link.yaml
+    env:
+      LINK: tel:5550002
+- tapOn:
+    id: history-delete
+    childOf:
+      id: history-row
+      text: tel:5550001
+- assertNotVisible:
+    id: history-row
+    text: tel:5550001
+- assertVisible:
+    id: history-row
+    text: tel:5550002
+# Deleting the last row brings back the empty state.
+- tapOn:
+    id: history-delete
+    childOf:
+      id: history-row
+      text: tel:5550002
+- assertVisible: Links you open appear here.
+- assertNotVisible:
+    id: clear-history-button

@@ -1,0 +1,74 @@
+# Delete folders: an empty one, one whose bookmarks move, and one whose
+# bookmarks are deleted with it.
+appId: id.fachrul.pranala
+name: Delete folders (empty, move bookmarks, delete bookmarks)
+tags: [bookmarks, folders]
+---
+- runFlow: subflows/launch_clean.yaml
+- runFlow: subflows/go_bookmarks.yaml
+# An empty folder only needs a confirmation.
+- runFlow:
+    file: subflows/create_folder.yaml
+    env:
+      NAME: Empty
+- tapOn:
+    id: folder-menu
+- tapOn: Delete
+- assertVisible: Delete folder?
+- assertVisible: Delete the empty folder "Empty"?
+- tapOn: Delete
+- assertNotVisible: "Empty\n0 bookmarks"
+
+# A folder with a bookmark: move the bookmark to Unsorted.
+- runFlow:
+    file: subflows/create_folder.yaml
+    env:
+      NAME: Old
+- tapOn: "Old\n0 bookmarks"
+- runFlow:
+    file: subflows/add_bookmark.yaml
+    env:
+      TITLE: Keep me
+      LINK: myapp://keep
+- back
+- assertVisible: "Old\n1 bookmark"
+- tapOn:
+    id: folder-menu
+- tapOn: Delete
+- assertVisible: Delete "Old"?
+- assertVisible: This folder has 1 bookmark.
+- assertVisible: Move them to another folder
+- assertVisible:
+    id: delete-folder-target
+    text: "Move to\nUnsorted"
+- takeScreenshot: delete_folder_move_choice
+- tapOn: Delete folder
+- assertNotVisible: "Old\n1 bookmark"
+- assertVisible: "Unsorted\n1 bookmark"
+- tapOn: "Unsorted\n1 bookmark"
+- assertVisible: "Keep me\nmyapp://keep"
+- back
+
+# A folder with a bookmark: delete the bookmark too, from the folder screen.
+- runFlow:
+    file: subflows/create_folder.yaml
+    env:
+      NAME: Trash
+- tapOn: "Trash\n0 bookmarks"
+- runFlow:
+    file: subflows/add_bookmark.yaml
+    env:
+      TITLE: Drop me
+      LINK: myapp://drop
+- tapOn:
+    id: folder-menu
+- tapOn: Delete
+- tapOn: Delete the bookmark too
+- assertNotVisible:
+    id: delete-folder-target
+- tapOn: Delete folder
+# Deleting from inside the folder returns to the folder list.
+- assertVisible:
+    id: bookmarks-menu
+- assertNotVisible: "Trash\n.*"
+- assertVisible: "Unsorted\n1 bookmark"

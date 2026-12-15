@@ -1,0 +1,18 @@
+# Open ${LINK} from the Tester input, come back from the app that handled it,
+# and check the link is in history.
+appId: id.fachrul.pranala
+---
+- runFlow:
+    file: type_into.yaml
+    env:
+      FIELD: deeplink-input
+      TEXT: ${LINK}
+- tapOn: OPEN DEEPLINK
+# The handler (the Dialer for tel: links) is now in front. Bring Pranala back.
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: history-row
+      text: ${LINK}
+    timeout: 10000

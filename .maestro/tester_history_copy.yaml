@@ -1,0 +1,25 @@
+# Copy a link from history, then paste it back into the input.
+appId: id.fachrul.pranala
+name: Copy a history link and paste it
+tags: [tester, history]
+---
+- runFlow: subflows/launch_clean.yaml
+- runFlow:
+    file: subflows/open_link.yaml
+    env:
+      LINK: tel:5550001
+- tapOn:
+    id: clear-input-button
+- assertVisible:
+    id: paste-button
+- tapOn:
+    id: history-copy
+    childOf:
+      id: history-row
+      text: tel:5550001
+- assertVisible: Copied to clipboard
+- tapOn:
+    id: paste-button
+- assertVisible:
+    id: deeplink-input
+    text: tel:5550001

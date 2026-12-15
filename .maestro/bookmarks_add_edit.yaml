@@ -1,0 +1,57 @@
+# Add a bookmark by hand, edit it, and open it.
+appId: id.fachrul.pranala
+name: Add, edit and open a bookmark
+tags: [bookmarks]
+---
+- runFlow: subflows/launch_clean.yaml
+- runFlow: subflows/go_bookmarks.yaml
+- tapOn: "Unsorted\n0 bookmarks"
+# The editor checks the link.
+- tapOn:
+    id: add-bookmark-button
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: bookmark-link-input
+      TEXT: not a link
+- tapOn: Save
+- assertVisible: A deeplink cannot contain spaces
+- tapOn: Cancel
+- runFlow:
+    file: subflows/add_bookmark.yaml
+    env:
+      TITLE: Front desk
+      LINK: tel:5550100
+- assertVisible: "Front desk\ntel:5550100"
+# Edit the title and the link.
+- tapOn:
+    id: bookmark-menu
+- tapOn: Edit
+- assertVisible: Edit bookmark
+- assertVisible:
+    id: bookmark-title-input
+    text: Front desk
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: bookmark-title-input
+      TEXT: Reception
+- runFlow:
+    file: subflows/type_into.yaml
+    env:
+      FIELD: bookmark-link-input
+      TEXT: tel:5550199
+- tapOn: Save
+- assertVisible: "Reception\ntel:5550199"
+- assertNotVisible: "Front desk\n.*"
+- takeScreenshot: bookmark_edited
+# Opening a bookmark launches it and records it in history.
+- tapOn:
+    id: bookmark-open
+- launchApp:
+    stopApp: false
+- back
+- runFlow: subflows/go_tester.yaml
+- assertVisible:
+    id: history-row
+    text: tel:5550199

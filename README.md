@@ -46,7 +46,46 @@ flutter analyze
 flutter test
 ```
 
-Unit tests cover the JSON storage, history rules, bookmark and folder logic, import/export, and link validation. Widget tests cover the Tester and Bookmarks flows, using a fake launcher and in-memory storage.
+Unit tests cover the JSON storage, history rules, bookmark and folder logic, import/export, and link validation. Widget tests cover the Tester and Bookmarks flows, using a fake launcher and in-memory storage. GitHub Actions runs both commands on every pull request.
+
+## UI tests (Maestro)
+
+[Maestro](https://docs.maestro.dev) flows in `.maestro/` drive the real app on an Android device or emulator. There is one flow per user journey:
+
+| Flow | Covers |
+| --- | --- |
+| `tester_open_link_adds_history` | open a `tel:` link in the Dialer, come back, see it in history |
+| `tester_open_link_errors` | empty input, missing scheme, the clear button, and an unhandled custom scheme |
+| `tester_history_dedup_reorder` | opening a link again moves it to the top without a duplicate |
+| `tester_history_copy` | copy a history link, paste it into the input |
+| `tester_history_delete_row` | delete single rows until history is empty |
+| `tester_history_clear_all` | clear history, cancel first, then confirm |
+| `tester_save_bookmark_from_input` | save the input as a bookmark |
+| `tester_save_bookmark_from_history` | save a history link into a folder created from the editor |
+| `bookmarks_folder_create_rename` | create a folder, refuse a duplicate name, rename from the list and from inside |
+| `bookmarks_folder_delete` | delete an empty folder, then folders whose bookmarks are moved or deleted |
+| `bookmarks_add_edit` | link validation, add, edit and open a bookmark |
+| `bookmarks_move_delete` | move a bookmark to another folder, then delete it |
+| `bookmarks_search` | search by title, link and folder name, and no results |
+| `empty_states` | what a fresh install shows on each screen |
+
+Shared steps live in `.maestro/subflows/`. Every flow starts the app with cleared storage, so the flows run in any order. Icon-only buttons and text fields have stable ids for the flows (`deeplink-input`, `history-delete`, `bookmark-menu` and so on), set with `TestId` in `lib/ui/test_id.dart`.
+
+Requirements:
+
+- Maestro 2.14 or newer (`maestro --version`; `maestro upgrade` to update) and Java 17 or newer.
+- One Android device or emulator in `adb devices`. An emulator with Google APIs works; it needs a dialer app, because the flows open `tel:` links.
+- The flows clear the app's storage, so they erase the history and bookmarks on that device.
+
+Run them:
+
+```sh
+scripts/ui_test.sh                                    # build, install, run every flow
+scripts/ui_test.sh .maestro/bookmarks_search.yaml     # run some flows only
+DEVICE=emulator-5554 SKIP_BUILD=1 scripts/ui_test.sh  # pick a device, reuse the built APK
+```
+
+The script builds the debug APK, installs it, and runs `maestro test`. The JUnit report, screenshots and logs go to `build/maestro/` (set `MAESTRO_OUTPUT` to change it). The first launch of a fresh debug build can take a while, so the flows wait up to a minute for it.
 
 ## App icon
 
@@ -66,4 +105,6 @@ lib/
   services/backup_transfer.dart share sheet export, file picker import
   ui/                          screens, tiles and dialogs
 test/                          unit and widget tests
+.maestro/                      Maestro UI flows and shared subflows
+scripts/ui_test.sh             builds, installs and runs the Maestro flows
 ```

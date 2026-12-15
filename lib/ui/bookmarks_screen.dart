@@ -6,6 +6,7 @@ import '../state/bookmarks_controller.dart';
 import 'actions.dart';
 import 'bookmark_tile.dart';
 import 'folder_screen.dart';
+import 'test_id.dart';
 
 enum _MenuAction { newFolder, export, import }
 
@@ -85,58 +86,70 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     return Scaffold(
       appBar: AppBar(
         title: _searching
-            ? TextField(
-                key: const Key('search-input'),
-                controller: _search,
-                autofocus: true,
-                style: TextStyle(color: Theme.of(context).appBarTheme.foregroundColor),
-                cursorColor: Theme.of(context).appBarTheme.foregroundColor,
-                decoration: InputDecoration(
-                  hintText: 'Search bookmarks',
-                  border: InputBorder.none,
-                  hintStyle: TextStyle(
-                    color: Theme.of(context).appBarTheme.foregroundColor?.withOpacity(0.7),
+            ? TestId(
+                'search-input',
+                child: TextField(
+                  key: const Key('search-input'),
+                  controller: _search,
+                  autofocus: true,
+                  style: TextStyle(color: Theme.of(context).appBarTheme.foregroundColor),
+                  cursorColor: Theme.of(context).appBarTheme.foregroundColor,
+                  decoration: InputDecoration(
+                    hintText: 'Search bookmarks',
+                    border: InputBorder.none,
+                    hintStyle: TextStyle(
+                      color: Theme.of(context).appBarTheme.foregroundColor?.withOpacity(0.7),
+                    ),
                   ),
                 ),
               )
             : const Text('Bookmarks'),
         actions: [
-          IconButton(
-            tooltip: _searching ? 'Close search' : 'Search',
-            icon: Icon(_searching ? Icons.close : Icons.search),
-            onPressed: _toggleSearch,
+          TestId(
+            'search-button',
+            child: IconButton(
+              tooltip: _searching ? 'Close search' : 'Search',
+              icon: Icon(_searching ? Icons.close : Icons.search),
+              onPressed: _toggleSearch,
+            ),
           ),
-          PopupMenuButton<_MenuAction>(
-            tooltip: 'More options',
-            onSelected: (action) => switch (action) {
-              _MenuAction.newFolder => createFolder(context, _services),
-              _MenuAction.export => _export(),
-              _MenuAction.import => _import(),
-            },
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: _MenuAction.newFolder,
-                child: ListTile(
-                  leading: Icon(Icons.create_new_folder_outlined),
-                  title: Text('New folder'),
+          TestId(
+            'bookmarks-menu',
+            child: PopupMenuButton<_MenuAction>(
+              tooltip: 'More options',
+              onSelected: (action) => switch (action) {
+                _MenuAction.newFolder => createFolder(context, _services),
+                _MenuAction.export => _export(),
+                _MenuAction.import => _import(),
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: _MenuAction.newFolder,
+                  child: ListTile(
+                    leading: Icon(Icons.create_new_folder_outlined),
+                    title: Text('New folder'),
+                  ),
                 ),
-              ),
-              PopupMenuItem(
-                value: _MenuAction.export,
-                child: ListTile(leading: Icon(Icons.upload_file), title: Text('Export JSON')),
-              ),
-              PopupMenuItem(
-                value: _MenuAction.import,
-                child: ListTile(leading: Icon(Icons.download), title: Text('Import JSON')),
-              ),
-            ],
+                PopupMenuItem(
+                  value: _MenuAction.export,
+                  child: ListTile(leading: Icon(Icons.upload_file), title: Text('Export JSON')),
+                ),
+                PopupMenuItem(
+                  value: _MenuAction.import,
+                  child: ListTile(leading: Icon(Icons.download), title: Text('Import JSON')),
+                ),
+              ],
+            ),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => saveLinkAsBookmark(context, _services),
-        icon: const Icon(Icons.add),
-        label: const Text('Bookmark'),
+      floatingActionButton: TestId(
+        'add-bookmark-button',
+        child: FloatingActionButton.extended(
+          onPressed: () => saveLinkAsBookmark(context, _services),
+          icon: const Icon(Icons.add),
+          label: const Text('Bookmark'),
+        ),
       ),
       body: ListenableBuilder(
         listenable: _services.bookmarks,
@@ -178,22 +191,25 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
           onTap: () => _openFolder(folder),
           trailing: folder.isUnsorted
               ? null
-              : PopupMenuButton<_FolderAction>(
-                  tooltip: 'Folder actions for ${folder.name}',
-                  onSelected: (action) => switch (action) {
-                    _FolderAction.rename => renameFolder(context, _services, folder),
-                    _FolderAction.delete => deleteFolder(context, _services, folder),
-                  },
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(
-                      value: _FolderAction.rename,
-                      child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Rename')),
-                    ),
-                    PopupMenuItem(
-                      value: _FolderAction.delete,
-                      child: ListTile(leading: Icon(Icons.delete_outline), title: Text('Delete')),
-                    ),
-                  ],
+              : TestId(
+                  'folder-menu',
+                  child: PopupMenuButton<_FolderAction>(
+                    tooltip: 'Folder actions for ${folder.name}',
+                    onSelected: (action) => switch (action) {
+                      _FolderAction.rename => renameFolder(context, _services, folder),
+                      _FolderAction.delete => deleteFolder(context, _services, folder),
+                    },
+                    itemBuilder: (context) => const [
+                      PopupMenuItem(
+                        value: _FolderAction.rename,
+                        child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Rename')),
+                      ),
+                      PopupMenuItem(
+                        value: _FolderAction.delete,
+                        child: ListTile(leading: Icon(Icons.delete_outline), title: Text('Delete')),
+                      ),
+                    ],
+                  ),
                 ),
         );
       },

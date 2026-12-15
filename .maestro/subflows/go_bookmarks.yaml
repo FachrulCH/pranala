@@ -1,0 +1,12 @@
+appId: id.fachrul.pranala
+---
+# The keyboard covers the navigation bar while a field has focus. Only hide
+# it when it is up: with no keyboard, hideKeyboard presses Back.
+- runFlow:
+    when:
+      notVisible: "Bookmarks\nTab 2 of 2"
+    commands:
+      - hideKeyboard
+- tapOn: "Bookmarks\nTab 2 of 2"
+- assertVisible:
+    id: add-bookmark-button

@@ -1,0 +1,49 @@
+# Opening a link again moves it to the top of history instead of duplicating it.
+appId: id.fachrul.pranala
+name: History keeps one row per link, newest first
+tags: [tester, history]
+---
+- runFlow: subflows/launch_clean.yaml
+- runFlow:
+    file: subflows/open_link.yaml
+    env:
+      LINK: tel:5550001
+- runFlow:
+    file: subflows/open_link.yaml
+    env:
+      LINK: tel:5550002
+- assertVisible:
+    id: history-row
+    text: tel:5550002
+    above:
+      id: history-row
+      text: tel:5550001
+# Open the older link again from its history row.
+- tapOn:
+    id: history-open
+    childOf:
+      id: history-row
+      text: tel:5550001
+- launchApp:
+    stopApp: false
+- assertVisible:
+    id: history-row
+    text: tel:5550001
+    above:
+      id: history-row
+      text: tel:5550002
+# Typing the same link again does not add a third row either.
+- runFlow:
+    file: subflows/open_link.yaml
+    env:
+      LINK: tel:5550002
+- assertVisible:
+    id: history-row
+    text: tel:5550002
+    above:
+      id: history-row
+      text: tel:5550001
+- assertNotVisible:
+    id: history-row
+    index: 2
+- takeScreenshot: history_dedup_reorder

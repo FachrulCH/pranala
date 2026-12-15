@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/link_launcher.dart';
 import '../state/bookmarks_controller.dart';
+import 'test_id.dart';
 
 /// Yes/no confirmation. Returns true only when the user confirms.
 Future<bool> confirm(
@@ -90,13 +91,16 @@ class _FolderNameDialogState extends State<_FolderNameDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(widget.title),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        textCapitalization: TextCapitalization.sentences,
-        textInputAction: TextInputAction.done,
-        decoration: InputDecoration(labelText: 'Folder name', errorText: _error),
-        onSubmitted: (_) => _submit(),
+      content: TestId(
+        'folder-name-input',
+        child: TextField(
+          controller: _controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.done,
+          decoration: InputDecoration(labelText: 'Folder name', errorText: _error),
+          onSubmitted: (_) => _submit(),
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
@@ -206,45 +210,57 @@ class _BookmarkEditorState extends State<_BookmarkEditor> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextFormField(
-              key: const Key('bookmark-title'),
-              controller: _title,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Title (optional)'),
+            TestId(
+              'bookmark-title-input',
+              child: TextFormField(
+                key: const Key('bookmark-title'),
+                controller: _title,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(labelText: 'Title (optional)'),
+              ),
             ),
             const SizedBox(height: 16),
-            TextFormField(
-              key: const Key('bookmark-link'),
-              controller: _link,
-              keyboardType: TextInputType.url,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: const InputDecoration(labelText: 'Deeplink'),
-              validator: (v) => validateDeeplink(v ?? ''),
+            TestId(
+              'bookmark-link-input',
+              child: TextFormField(
+                key: const Key('bookmark-link'),
+                controller: _link,
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: const InputDecoration(labelText: 'Deeplink'),
+                validator: (v) => validateDeeplink(v ?? ''),
+              ),
             ),
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
-                  child: DropdownButtonFormField<String>(
-                    key: const Key('bookmark-folder'),
-                    value: _folderId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Folder'),
-                    items: [
-                      for (final f in folders)
-                        DropdownMenuItem(
-                          value: f.id,
-                          child: Text(f.name, overflow: TextOverflow.ellipsis),
-                        ),
-                    ],
-                    onChanged: (v) => setState(() => _folderId = v ?? _folderId),
+                  child: TestId(
+                    'bookmark-folder-dropdown',
+                    child: DropdownButtonFormField<String>(
+                      key: const Key('bookmark-folder'),
+                      value: _folderId,
+                      isExpanded: true,
+                      decoration: const InputDecoration(labelText: 'Folder'),
+                      items: [
+                        for (final f in folders)
+                          DropdownMenuItem(
+                            value: f.id,
+                            child: Text(f.name, overflow: TextOverflow.ellipsis),
+                          ),
+                      ],
+                      onChanged: (v) => setState(() => _folderId = v ?? _folderId),
+                    ),
                   ),
                 ),
-                IconButton(
-                  tooltip: 'New folder',
-                  icon: const Icon(Icons.create_new_folder_outlined),
-                  onPressed: _newFolder,
+                TestId(
+                  'editor-new-folder-button',
+                  child: IconButton(
+                    tooltip: 'New folder',
+                    icon: const Icon(Icons.create_new_folder_outlined),
+                    onPressed: _newFolder,
+                  ),
                 ),
               ],
             ),
@@ -358,16 +374,19 @@ class _DeleteFolderDialogState extends State<_DeleteFolderDialog> {
             onChanged: (v) => setState(() => _move = v!),
           ),
           if (_move)
-            DropdownButtonFormField<String>(
-              key: const Key('delete-folder-target'),
-              value: _target,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Move to'),
-              items: [
-                for (final f in widget.targets)
-                  DropdownMenuItem(value: f.id, child: Text(f.name)),
-              ],
-              onChanged: (v) => setState(() => _target = v ?? _target),
+            TestId(
+              'delete-folder-target',
+              child: DropdownButtonFormField<String>(
+                key: const Key('delete-folder-target'),
+                value: _target,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Move to'),
+                items: [
+                  for (final f in widget.targets)
+                    DropdownMenuItem(value: f.id, child: Text(f.name)),
+                ],
+                onChanged: (v) => setState(() => _target = v ?? _target),
+              ),
             ),
           RadioListTile<bool>(
             contentPadding: EdgeInsets.zero,
