@@ -69,7 +69,7 @@ Unit tests cover the JSON storage, history rules, bookmark and folder logic, imp
 | `bookmarks_search` | search by title, link and folder name, and no results |
 | `empty_states` | what a fresh install shows on each screen |
 
-Shared steps live in `.maestro/subflows/`. Every flow starts the app with cleared storage, so the flows run in any order. Icon-only buttons and text fields have stable ids for the flows (`deeplink-input`, `history-delete`, `bookmark-menu` and so on), set with `TestId` in `lib/ui/test_id.dart`.
+Shared steps live in `.maestro/subflows/`. Read [docs/ui-automation-guide.md](docs/ui-automation-guide.md) before adding UI or flows: it sets the conventions for test ids and explains how to write flows that don't flake. Every flow starts the app with cleared storage, so the flows run in any order. Icon-only buttons and text fields have stable ids for the flows (`deeplink-input`, `history-delete`, `bookmark-menu` and so on), set with `TestId` in `lib/ui/test_id.dart`.
 
 Requirements:
 
